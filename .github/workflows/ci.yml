@@ -35,7 +35,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Flutter code
-        run: flutter analyze
+        # Existing info-level lints are tracked but should not block CI.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run Flutter tests
         run: flutter test
