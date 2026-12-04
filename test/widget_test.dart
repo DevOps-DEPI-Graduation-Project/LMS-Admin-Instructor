@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lms_admin_instructor/main.dart';
+import 'package:lms_admin_instructor/core/di/service_locator.dart';
+import 'package:lms_admin_instructor/core/localization/locale_cubit.dart';
+import 'package:lms_admin_instructor/core/services/local/cache_helper.dart';
+import 'package:lms_admin_instructor/core/theme/theme_cubit.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late CacheHelper cacheHelper;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUp(() async {
+    await sl.reset();
+    SharedPreferences.setMockInitialValues({});
+    cacheHelper = CacheHelper();
+    await cacheHelper.init();
+    sl.registerLazySingleton<CacheHelper>(() => cacheHelper);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  tearDown(() async {
+    await sl.reset();
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('LocaleCubit changes and persists the selected locale', () async {
+    final cubit = LocaleCubit();
+
+    expect(cubit.state, const Locale('en'));
+
+    cubit.changeLocale('ar');
+
+    expect(cubit.state, const Locale('ar'));
+    expect(cacheHelper.getDataString(key: 'app_locale'), 'ar');
+
+    await cubit.close();
+  });
+
+  test('ThemeCubit toggles and persists the selected theme', () async {
+    final cubit = ThemeCubit();
+
+    expect(cubit.state, ThemeMode.light);
+
+    cubit.toggleTheme();
+
+    expect(cubit.state, ThemeMode.dark);
+    expect(cacheHelper.getData(key: 'app_theme_mode'), isTrue);
+
+    await cubit.close();
   });
 }
