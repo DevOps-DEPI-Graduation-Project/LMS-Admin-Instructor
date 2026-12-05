@@ -11,9 +11,13 @@ RUN flutter pub get
 
 COPY . .
 
-ARG BASE_URL=http://localhost:8000/api/
+# API base URL baked into the bundle. "/api/" is same-origin: the ALB routes /api to the Django backend.
+ARG BASE_URL=/api/
+# The app is served below /admin-app/ on the same ALB as the student site.
+ARG BASE_HREF=/admin-app/
 
 RUN flutter build web --release \
+    --base-href=$BASE_HREF \
     --dart-define=BASE_URL=$BASE_URL
 
 
@@ -22,7 +26,8 @@ RUN flutter build web --release \
 # =========================
 FROM nginx:alpine
 
-COPY --from=build /app/build/web /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build/web /usr/share/nginx/html/admin-app
 
 EXPOSE 80
 
