@@ -27,6 +27,10 @@ class DioConsumer extends ApiConsumer {
     );
   }
 
+  // Dio combines baseUrl and request paths; strip leading slashes so
+  // a base URL ending in /api/ never produces /api//endpoint/.
+  String _normalizePath(String path) => path.replaceFirst(RegExp(r'^/+'), '');
+
   @override
   Future<Either<String, T>> delete<T>(
     String path, {
@@ -39,7 +43,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.delete(
-        path,
+        _normalizePath(path),
         data: isFormData ? FormData.fromMap(data) : data,
         queryParameters: queryParameters,
         options: Options(sendTimeout: sendTimeout, receiveTimeout: receiveTimeout),
@@ -59,7 +63,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.get(
-        path,
+        _normalizePath(path),
         data: data,
         queryParameters: queryParameters,
       );
@@ -78,7 +82,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.get(
-        path,
+        _normalizePath(path),
         data: data,
         queryParameters: queryParameters,
       );
@@ -101,7 +105,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.patch(
-        path,
+        _normalizePath(path),
         data: isFormData ? FormData.fromMap(data) : data,
         queryParameters: queryParameters,
         onSendProgress: onSendProgress,
@@ -126,7 +130,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.put(
-        path,
+        _normalizePath(path),
         data: isFormData ? FormData.fromMap(data) : data,
         queryParameters: queryParameters,
         onSendProgress: onSendProgress,
@@ -151,7 +155,7 @@ class DioConsumer extends ApiConsumer {
   }) async {
     try {
       final response = await dio.post(
-        path,
+        _normalizePath(path),
         data: isFormData ? FormData.fromMap(data) : data,
         queryParameters: queryParameters,
         onSendProgress: onSendProgress,
