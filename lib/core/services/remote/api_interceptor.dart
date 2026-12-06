@@ -33,7 +33,7 @@ class ApiInterceptor extends Interceptor {
           try {
             final refreshDio = Dio(BaseOptions(baseUrl: EndPoint.baseUrl));
             final response = await refreshDio.post(
-              EndPoint.refreshToken,
+              EndPoint.refreshToken.replaceFirst(RegExp(r'^/+'), ''),
               data: {'refresh': refreshToken},
             );
 
